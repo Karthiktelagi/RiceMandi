@@ -22,6 +22,11 @@ TESTING = "test" in sys.argv or bool(os.environ.get("PYTEST_CURRENT_TEST"))
 # backend/ -- the folder that gets deployed to Render
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# frontend/ sits next to backend/ and owns all templates, static assets, and
+# locale translation files.  Django is pointed at it via the three settings
+# below so the two halves stay completely independent on disk.
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
+
 DEBUG = config("DEBUG", default=True, cast=bool)
 
 # Keep generated files out of version control.
@@ -97,7 +102,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [FRONTEND_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -194,7 +199,7 @@ LANGUAGES = [
     ("en", "English"),
 ]
 
-LOCALE_PATHS = [BASE_DIR / "locale"]
+LOCALE_PATHS = [FRONTEND_DIR / "locale"]
 
 TIME_ZONE = "Asia/Kolkata"
 
@@ -220,7 +225,7 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATICFILES_DIRS = [FRONTEND_DIR / "static"]
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
