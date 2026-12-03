@@ -1,3 +1,5 @@
+import json
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
@@ -6,13 +8,28 @@ from django.db import models, transaction
 from django.db.models import Avg, Count, Max, Min, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.accounts.models import User
+from apps.chat.models import Conversation, Message
 from apps.market.forms import LotForm, VarietyForm
-from apps.market.models import Booking, Lot, Mill, PriceRecord, TraderRating, Variety, Watch
+from apps.market.models import (
+    Booking,
+    Enquiry,
+    Lot,
+    MarketTrend,
+    Mill,
+    Negotiation,
+    PriceRecord,
+    TraderRating,
+    Variety,
+    Watch,
+)
 from apps.market.permissions import admin_required, approved_merchant_required
 from apps.market.services import get_rate_board_varieties
+from apps.notifications.models import Notification
 
 
 @require_GET
@@ -124,13 +141,6 @@ def variety_toggle(request, pk):
 
 @require_GET
 def variety_detail(request, pk):
-    import json
-    from datetime import timedelta
-
-    from django.utils import timezone
-
-    from apps.market.models import MarketTrend
-
     variety = get_object_or_404(Variety, pk=pk, is_active=True)
     lots = Lot.objects.filter(variety=variety, status=Lot.STATUS_ACTIVE, is_available=True).select_related(
         "merchant", "mill"
@@ -240,8 +250,6 @@ def watch_list(request):
 @require_POST
 def book_lot(request, pk):
     """First-come-first-serve booking queue."""
-    from apps.market.models import Booking
-
     lot = get_object_or_404(Lot, pk=pk, status=Lot.STATUS_ACTIVE, is_available=True)
     if request.user == lot.merchant:
         messages.error(request, _("You cannot book your own lot."))
@@ -285,8 +293,6 @@ def book_lot(request, pk):
 
 @login_required
 def my_bookings(request):
-    from apps.market.models import Booking
-
     bookings = Booking.objects.filter(buyer=request.user).select_related("lot", "lot__variety", "lot__mill").order_by("-created_at")
     return render(request, "market/my_bookings.html", {"bookings": bookings})
 
@@ -295,8 +301,6 @@ def my_bookings(request):
 @require_POST
 def negotiate_lot(request, pk):
     """Buyer proposes a price to merchant."""
-    from apps.market.models import Negotiation
-
     lot = get_object_or_404(Lot, pk=pk, status=Lot.STATUS_ACTIVE, is_available=True)
     if request.user == lot.merchant:
         messages.error(request, _("You cannot negotiate on your own lot."))
@@ -337,10 +341,6 @@ def negotiate_lot(request, pk):
 @require_POST
 def enquire_lot(request, pk):
     """Buyer sends an enquiry about a lot. Auto-creates a chat conversation."""
-    from apps.chat.models import Conversation, Message
-    from apps.market.models import Enquiry
-    from apps.notifications.models import Notification
-
     lot = get_object_or_404(Lot, pk=pk, status=Lot.STATUS_ACTIVE, is_available=True)
     if request.user == lot.merchant:
         messages.error(request, _("You cannot enquire about your own lot."))
@@ -394,8 +394,6 @@ def enquire_lot(request, pk):
 @login_required
 def negotiation_list(request):
     """List negotiations for the current user (as buyer or merchant)."""
-    from apps.market.models import Negotiation
-
     negotiations = Negotiation.objects.filter(
         models.Q(buyer=request.user) | models.Q(merchant=request.user)
     ).select_related("lot", "lot__variety", "buyer", "merchant").order_by("-created_at")
@@ -406,8 +404,6 @@ def negotiation_list(request):
 @require_POST
 def negotiation_respond(request, pk):
     """Merchant responds to a negotiation (accept/reject/counter)."""
-    from apps.market.models import Negotiation
-
     negotiation = get_object_or_404(Negotiation, pk=pk, merchant=request.user, status=Negotiation.STATUS_PENDING)
     action = request.POST.get("action")
     if action == "accept":
@@ -473,8 +469,6 @@ def rate_booking(request, booking_id):
 @login_required
 def merchant_ratings(request, merchant_id):
     """Show all ratings for a merchant."""
-    from apps.accounts.models import User
-
     merchant = get_object_or_404(User, pk=merchant_id, role=User.ROLE_MERCHANT)
     ratings = TraderRating.objects.filter(rated=merchant).select_related("rater", "lot", "lot__variety").order_by(
         "-created_at"

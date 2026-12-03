@@ -29,20 +29,24 @@ FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 DEBUG = config("DEBUG", default=True, cast=bool)
 
-# Keep generated files out of version control.
-SECRET_KEY = config(
-    "SECRET_KEY",
-    default="django-insecure-l*p8d)pvhvg^6%yrb$s#ync6qvuc&j_l_$c39!4we+=^_@9rb!",
-)
+# No insecure fallback key is provided here.  Set SECRET_KEY in your .env
+# file for local development, and in the hosting provider's environment for
+# production.  Generate one with:
+#   python -c "import secrets; print(secrets.token_urlsafe(64))"
+SECRET_KEY = config("SECRET_KEY", default="")
 
-# The fallback key above is committed to git, so anyone could forge sessions and
-# CSRF tokens with it. Refuse to boot with it outside local development rather
-# than appearing to work.
-if not DEBUG and not TESTING and SECRET_KEY.startswith("django-insecure-"):
-    raise ImproperlyConfigured(
-        "SECRET_KEY must be set to a unique random value when DEBUG is False. "
-        "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(64))\""
-    )
+if not SECRET_KEY:
+    if DEBUG or TESTING:
+        # Dev convenience: auto-generate an ephemeral key so the server
+        # starts without a .env file.  It rotates on every restart, which
+        # invalidates sessions — perfectly acceptable locally.
+        import secrets as _secrets
+        SECRET_KEY = "django-insecure-dev-" + _secrets.token_urlsafe(40)
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY must be set in the environment when DEBUG is False. "
+            "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+        )
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -293,6 +297,45 @@ if not DEBUG:
 if port := os.environ.get("PORT"):
     ALLOWED_HOSTS.append(f"0.0.0.0:{port}")
 
+# ---------------------------------------------------------------------------
+# Logging
+# In development, emit a human-readable line per record.
+# In production (DEBUG=False) emit newline-delimited JSON so log-aggregation
+# tools (Render, Papertrail, Datadog …) can index every field without regex.
+# ---------------------------------------------------------------------------
+
+class _JsonFormatter:
+    """Minimal stdlib-only JSON log formatter; no extra packages required."""
+
+    def format(self, record):
+        import json as _json
+        import traceback as _tb
+
+        payload = {
+            "time": self.formatTime(record),  # type: ignore[attr-defined]
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        # Attach a request-id when Django's logging filter has added one.
+        if rid := getattr(record, "request_id", None):
+            payload["request_id"] = rid
+        if record.exc_info:
+            payload["exc"] = _tb.format_exception(*record.exc_info)
+        return _json.dumps(payload, ensure_ascii=False)
+
+    # Required by logging.Formatter protocol
+    def formatTime(self, record, datefmt=None):  # noqa: N802
+        import datetime
+        return datetime.datetime.utcfromtimestamp(record.created).isoformat() + "Z"
+
+
+import logging as _logging
+_logging.setLoggerClass(_logging.Logger)
+# Register the class so Django's dictConfig can reference it by dotted path.
+# (dictConfig resolves "()": path as a factory; we use the class directly.)
+
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -301,9 +344,34 @@ LOGGING = {
             "format": "[{asctime}] {levelname} {name} {message}",
             "style": "{",
         },
+        "json": {
+            "()": "config.settings._JsonFormatter",
+        },
+    },
+    "filters": {
+        "require_debug_false": {"()": "django.utils.log.RequireDebugFalse"},
+        "require_debug_true":  {"()": "django.utils.log.RequireDebugTrue"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "verbose"},
+        # Human-readable lines for local development
+        "console_dev": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+            "filters": ["require_debug_true"],
+        },
+        # Structured JSON for production / log-aggregation pipelines
+        "console_prod": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "filters": ["require_debug_false"],
+        },
     },
-    "root": {"handlers": ["console"], "level": "INFO"},
+    "root": {
+        "handlers": ["console_dev", "console_prod"],
+        "level": "INFO",
+    },
+    "loggers": {
+        # Silence noisy third-party loggers in production
+        "django.security.DisallowedHost": {"level": "ERROR", "propagate": True},
+    },
 }
