@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     # Third party
     "rest_framework",
     "rest_framework.authtoken",
+    "drf_spectacular",
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
@@ -275,6 +276,27 @@ REST_FRAMEWORK = {
         "user": "1000/hour",
         "login": "5/min",
     },
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "RiceMandi API",
+    "DESCRIPTION": (
+        "B2B rice and paddy marketplace API. "
+        "Authenticate with `Authorization: Token <token>` obtained from `/api/v1/auth/token/`."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "CONTACT": {"name": "RiceMandi", "email": "api@ricemandi.com"},
+    "LICENSE": {"name": "Proprietary"},
+    "TAGS": [
+        {"name": "auth",          "description": "Token authentication"},
+        {"name": "varieties",     "description": "Rice variety catalog"},
+        {"name": "lots",          "description": "Merchant lot listings"},
+        {"name": "bookings",      "description": "FCFS booking queue"},
+        {"name": "negotiations",  "description": "Price negotiation workflow"},
+        {"name": "enquiries",     "description": "Buyer lot enquiries"},
+    ],
 }
 
 
@@ -292,6 +314,29 @@ if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_REFERRER_POLICY = "same-origin"
     X_FRAME_OPTIONS = "DENY"
+
+    # Content-Security-Policy
+    # - default-src 'self': block anything not explicitly allowed
+    # - script-src: allow our own files + jsDelivr CDN (Bootstrap, HTMX, Chart.js)
+    # - style-src:  allow our own files + jsDelivr + Google Fonts stylesheets
+    # - font-src:   allow Google Fonts binary files + jsDelivr (Bootstrap Icons)
+    # - img-src:    allow self + data URIs (inline SVG avatars) + media uploads
+    # - connect-src 'self': HTMX polling stays on-origin
+    # - frame-ancestors 'none': equivalent to X-Frame-Options DENY
+    CONTENT_SECURITY_POLICY = (
+        "default-src 'self'; "
+        "script-src 'self' cdn.jsdelivr.net 'unsafe-inline'; "
+        "style-src 'self' cdn.jsdelivr.net fonts.googleapis.com 'unsafe-inline'; "
+        "font-src 'self' cdn.jsdelivr.net fonts.gstatic.com; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none';"
+    )
+    # Django doesn't have a built-in CSP setting — the middleware below reads
+    # CONTENT_SECURITY_POLICY and sets the header on every response.
+    # We inject it via a lightweight custom middleware rather than a third-party
+    # package so there are zero new dependencies.
+    MIDDLEWARE += ["apps.core.middleware.ContentSecurityPolicyMiddleware"]  # type: ignore[name-defined]
 
 # Render / Heroku style. Needed for the paid web service behind a proxy.
 if port := os.environ.get("PORT"):

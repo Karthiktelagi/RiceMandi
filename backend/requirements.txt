@@ -28,3 +28,6 @@ uvicorn[standard]==0.32.1
 
 # PostgreSQL driver (psycopg3)
 psycopg[binary]==3.2.3
+
+# OpenAPI schema + interactive API docs (zero JS build step)
+drf-spectacular==0.27.2

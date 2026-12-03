@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Avg, Count, Max, Min, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28,7 +29,7 @@ from apps.market.models import (
     Watch,
 )
 from apps.market.permissions import admin_required, approved_merchant_required
-from apps.market.services import get_rate_board_varieties
+from apps.market.services import get_rate_board_varieties, handle_enquiry
 from apps.notifications.models import Notification
 
 
@@ -80,8 +81,10 @@ def variety_create(request):
                 variety.save()
                 messages.success(request, _("Variety created successfully."))
                 return redirect("market:variety_manage")
-            except Exception:
-                messages.error(request, _("This variety already exists. Use the existing variety instead."))
+            except ValidationError as exc:
+                for field, errs in (exc.message_dict or {}).items():
+                    for err in errs:
+                        form.add_error(field if field != "__all__" else None, err)
     else:
         form = VarietyForm()
     return render(request, "market/variety_form.html", {"form": form, "is_create": True})
@@ -109,8 +112,10 @@ def variety_edit(request, pk):
                 form.save()
                 messages.success(request, _("Variety updated successfully."))
                 return redirect("market:variety_manage")
-            except Exception:
-                messages.error(request, _("This variety already exists. Use the existing variety instead."))
+            except ValidationError as exc:
+                for field, errs in (exc.message_dict or {}).items():
+                    for err in errs:
+                        form.add_error(field if field != "__all__" else None, err)
     else:
         form = VarietyForm(instance=variety)
     return render(request, "market/variety_form.html", {"form": form, "is_create": False, "variety": variety})
@@ -347,46 +352,16 @@ def enquire_lot(request, pk):
         return redirect("market:lot_detail", pk=pk)
 
     message = request.POST.get("message", "").strip()
-    quantity_wanted = request.POST.get("quantity_wanted", "0")
-    try:
-        quantity_wanted = Decimal(quantity_wanted)
-    except Exception:
-        quantity_wanted = Decimal("0")
-
     if not message:
         messages.error(request, _("Please enter a message."))
         return redirect("market:lot_detail", pk=pk)
 
-    # Create enquiry
-    enquiry = Enquiry.objects.create(
-        buyer=request.user,
-        lot=lot,
-        message=message,
-        quantity_wanted=quantity_wanted if quantity_wanted > 0 else None,
-    )
+    try:
+        quantity_wanted = Decimal(request.POST.get("quantity_wanted", "0"))
+    except Exception:
+        quantity_wanted = Decimal("0")
 
-    # Auto-create chat conversation
-    conversation, created = Conversation.objects.get_or_create(
-        buyer=request.user,
-        merchant=lot.merchant,
-        lot=lot,
-    )
-    if created:
-        Message.objects.create(
-            conversation=conversation,
-            sender=request.user,
-            body=message,
-        )
-
-    # Notify merchant
-    Notification.objects.create(
-        recipient=lot.merchant,
-        kind=Notification.KIND_ENQUIRY,
-        title=_("New Enquiry"),
-        body=_("%(buyer)s enquired about %(lot)s") % {"buyer": request.user.username, "lot": lot.variety.name},
-        url=reverse("market:lot_detail", args=[lot.pk]),
-    )
-
+    handle_enquiry(buyer=request.user, lot=lot, message=message, quantity_wanted=quantity_wanted)
     messages.success(request, _("Your enquiry has been sent to the merchant."))
     return redirect("market:lot_detail", pk=pk)
 
