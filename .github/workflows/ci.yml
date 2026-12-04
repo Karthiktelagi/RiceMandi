@@ -32,8 +32,14 @@ jobs:
           cache: pip
           cache-dependency-path: RiceMandi/backend/requirements.txt
 
+      - name: Install gettext (for compilemessages)
+        run: sudo apt-get install -y gettext
+
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Compile Kannada translations
+        run: python manage.py compilemessages --locale kn
 
       - name: Django system check
         run: python manage.py check --fail-level WARNING
