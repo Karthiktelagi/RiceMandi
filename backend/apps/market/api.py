@@ -1,6 +1,10 @@
+from decimal import Decimal
+
 from django.db import transaction
-from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework import generics, permissions, status
+from django.db.models import Q
+from drf_spectacular.openapi import AutoSchema
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import generics, permissions, serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
@@ -20,7 +24,15 @@ from apps.market.services import handle_enquiry
 
 # ----------------------------------------------------------------- public read
 
-@extend_schema(tags=["auth"])
+@extend_schema(
+    tags=["auth"],
+    responses={
+        200: inline_serializer(
+            name="APIRoot",
+            fields={"message": serializers.CharField(), "docs": serializers.CharField()},
+        )
+    },
+)
 @api_view(["GET"])
 @permission_classes([permissions.AllowAny])
 def api_root(request):
@@ -111,7 +123,6 @@ class NegotiationListCreateAPIView(generics.ListCreateAPIView):
         return NegotiationCreateSerializer if self.request.method == "POST" else NegotiationSerializer
 
     def get_queryset(self):
-        from django.db.models import Q
         return (
             Negotiation.objects.filter(
                 Q(buyer=self.request.user) | Q(merchant=self.request.user)
@@ -139,7 +150,6 @@ class NegotiationDetailAPIView(generics.RetrieveUpdateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        from django.db.models import Q
         return Negotiation.objects.filter(
             Q(buyer=self.request.user) | Q(merchant=self.request.user)
         ).select_related("lot", "buyer", "merchant")
@@ -166,9 +176,8 @@ class NegotiationDetailAPIView(generics.RetrieveUpdateAPIView):
             negotiation.status = Negotiation.STATUS_REJECTED
         elif action == "counter":
             try:
-                from decimal import Decimal
                 counter = Decimal(str(request.data.get("counter_price", "0")))
-            except Exception:
+            except (ValueError, ArithmeticError):
                 return Response({"detail": "Invalid counter_price."}, status=status.HTTP_400_BAD_REQUEST)
             if counter <= 0:
                 return Response({"detail": "counter_price must be > 0."}, status=status.HTTP_400_BAD_REQUEST)

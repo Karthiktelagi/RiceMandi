@@ -228,7 +228,10 @@ def my_lots(request):
 
 
 def lot_detail(request, pk):
-    lot = get_object_or_404(Lot, pk=pk)
+    lot = get_object_or_404(
+        Lot.objects.select_related("variety", "merchant", "mill"),
+        pk=pk,
+    )
     return render(request, "market/lot_detail.html", {"lot": lot})
 
 
@@ -263,7 +266,7 @@ def book_lot(request, pk):
     quantity = request.POST.get("quantity_quintal", "0")
     try:
         quantity = Decimal(quantity)
-    except Exception:
+    except (ValueError, ArithmeticError):
         quantity = Decimal("0")
     if quantity <= 0:
         messages.error(request, _("Enter a valid quantity."))
@@ -317,7 +320,7 @@ def negotiate_lot(request, pk):
     try:
         buyer_price = Decimal(buyer_price)
         quantity = Decimal(quantity)
-    except Exception:
+    except (ValueError, ArithmeticError):
         buyer_price = Decimal("0")
         quantity = Decimal("0")
     if buyer_price <= 0:
@@ -358,7 +361,7 @@ def enquire_lot(request, pk):
 
     try:
         quantity_wanted = Decimal(request.POST.get("quantity_wanted", "0"))
-    except Exception:
+    except (ValueError, ArithmeticError):
         quantity_wanted = Decimal("0")
 
     handle_enquiry(buyer=request.user, lot=lot, message=message, quantity_wanted=quantity_wanted)
@@ -394,7 +397,7 @@ def negotiation_respond(request, pk):
         counter_price = request.POST.get("counter_price", "0")
         try:
             counter_price = Decimal(counter_price)
-        except Exception:
+        except (ValueError, ArithmeticError):
             counter_price = Decimal("0")
         if counter_price > 0:
             negotiation.merchant_price = counter_price

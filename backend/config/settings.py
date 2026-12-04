@@ -297,6 +297,19 @@ SPECTACULAR_SETTINGS = {
         {"name": "negotiations",  "description": "Price negotiation workflow"},
         {"name": "enquiries",     "description": "Buyer lot enquiries"},
     ],
+    # Resolve drf-spectacular W001: multiple models share a "status" field
+    # with different choice sets (Booking, Negotiation, Enquiry).
+    # We give each its own unambiguous enum name in the OpenAPI schema.
+    "ENUM_NAME_OVERRIDES": {
+        "BookingStatusEnum":     "apps.market.models.Booking.STATUS_CHOICES",
+        "NegotiationStatusEnum": "apps.market.models.Negotiation.STATUS_CHOICES",
+        "EnquiryStatusEnum":     "apps.market.models.Enquiry.STATUS_CHOICES",
+    },
+    # Suppress the graceful-fallback warning for the api_root function view
+    # (we document it via inline_serializer + @extend_schema instead).
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+    ],
 }
 
 
