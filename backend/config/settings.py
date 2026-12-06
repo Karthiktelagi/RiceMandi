@@ -378,7 +378,7 @@ if not DEBUG:
         "style-src 'self' cdn.jsdelivr.net fonts.googleapis.com 'unsafe-inline'; "
         "font-src 'self' cdn.jsdelivr.net fonts.gstatic.com; "
         "img-src 'self' data:; "
-        "connect-src 'self'; "
+        "connect-src 'self' cdn.jsdelivr.net; "
         "frame-ancestors 'none';"
     )
     # Django doesn't have a built-in CSP setting — the middleware below reads

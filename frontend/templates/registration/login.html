@@ -32,12 +32,12 @@
             {% csrf_token %}
             <div class="mb-4">
               <label for="id_username" class="form-label fw-medium">{% trans "Username" %}</label>
-              <input type="text" name="username" id="id_username" class="form-control form-control-lg" placeholder="{% trans 'Enter username' %}" required autofocus>
+              <input type="text" name="username" id="id_username" class="form-control form-control-lg" placeholder="{% trans 'Enter username' %}" autocomplete="username" required autofocus>
             </div>
             <div class="mb-4">
               <label for="id_password" class="form-label fw-medium">{% trans "Password" %}</label>
               <div class="input-group">
-                <input type="password" name="password" id="id_password" class="form-control form-control-lg" placeholder="{% trans 'Enter password' %}" required>
+                <input type="password" name="password" id="id_password" class="form-control form-control-lg" placeholder="{% trans 'Enter password' %}" autocomplete="current-password" required>
                 <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('id_password', this)" aria-label="{% trans 'Show password' %}">
                   <i class="bi bi-eye"></i>
                 </button>
