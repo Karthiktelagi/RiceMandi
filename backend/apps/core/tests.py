@@ -33,6 +33,35 @@ class HomePageTests(TestCase):
         self.assertIn("/varieties/", content)
         self.assertIn("/mills/", content)
 
+    def test_home_rate_board_formats_avg_price(self):
+        from datetime import date
+        from decimal import Decimal
+        from apps.market.models import Lot, Mill, Variety
+
+        merchant = User.objects.create_user(
+            username="hbmerchant", password="pass123!", role=User.ROLE_MERCHANT, is_approved=True
+        )
+        variety = Variety.objects.create(
+            name="Home Board Rice", category=Variety.CATEGORY_RICE, grade=Variety.GRADE_COMMON, is_active=True
+        )
+        mill = Mill.objects.create(name="HB Mill", location="Mysuru", state="Karnataka")
+        Lot.objects.create(
+            merchant=merchant,
+            variety=variety,
+            mill=mill,
+            price_per_quintal=Decimal("3450.00"),
+            quantity_quintal=Decimal("50"),
+            arrival_date=date.today(),
+            moisture_pct=Decimal("12.00"),
+            broken_pct=Decimal("5.00"),
+            status=Lot.STATUS_ACTIVE,
+            is_available=True,
+        )
+        response = self.client.get(reverse("core:home"))
+        content = response.content.decode()
+        self.assertIn("3450.00", content)
+        self.assertNotIn("3450.0000000000000000", content)
+
 
 # ------------------------------------------------------------------ static pages
 

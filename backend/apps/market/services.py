@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.db.models import Avg, Count, Max, Min, Q
+from django.db.models.functions import Round
 from django.urls import reverse
 
 from apps.market.models import Lot, Variety
@@ -17,13 +18,14 @@ def calculate_packet_price(price_per_quintal):
 
 
 def get_rate_board_varieties():
+    active_lots = Q(lots__status=Lot.STATUS_ACTIVE, lots__is_available=True)
     return (
         Variety.objects.filter(is_active=True)
         .annotate(
-            min_price=Min("lots__price_per_quintal", filter=Q(lots__status=Lot.STATUS_ACTIVE, lots__is_available=True)),
-            max_price=Max("lots__price_per_quintal", filter=Q(lots__status=Lot.STATUS_ACTIVE, lots__is_available=True)),
-            avg_price=Avg("lots__price_per_quintal", filter=Q(lots__status=Lot.STATUS_ACTIVE, lots__is_available=True)),
-            lot_count=Count("lots", filter=Q(lots__status=Lot.STATUS_ACTIVE, lots__is_available=True)),
+            min_price=Min("lots__price_per_quintal", filter=active_lots),
+            max_price=Max("lots__price_per_quintal", filter=active_lots),
+            avg_price=Round(Avg("lots__price_per_quintal", filter=active_lots), 2),
+            lot_count=Count("lots", filter=active_lots),
         )
         .filter(lot_count__gt=0)
         .order_by("name")

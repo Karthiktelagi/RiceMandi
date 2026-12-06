@@ -289,6 +289,8 @@ class GetRateBoardVarietiesTests(TestCase):
         v = get_rate_board_varieties().get(pk=self.variety1.pk)
         self.assertEqual(v.min_price, Decimal("3500"))
         self.assertEqual(v.max_price, Decimal("4000"))
+        self.assertEqual(v.avg_price, Decimal("3750.00"))
+        self.assertGreaterEqual(v.avg_price.as_tuple().exponent, -2)
         self.assertEqual(v.lot_count, 2)
 
     def test_ordered_by_name(self):
