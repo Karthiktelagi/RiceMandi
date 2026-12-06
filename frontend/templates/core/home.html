@@ -319,7 +319,7 @@
             <h5 class="mb-0">{{ variety.name }}</h5>
             <span class="badge bg-light text-dark">{{ variety.get_category_display }}</span>
           </div>
-          <div class="price">₹{{ variety.avg_price|default:"—" }}<small class="fs-6 text-muted">/q</small></div>
+          <div class="price">₹{{ variety.avg_price|floatformat:2|default:"—" }}<small class="fs-6 text-muted">/q</small></div>
           <div class="d-flex justify-content-between mt-2">
             <small class="text-muted">{% trans "Min" %}: ₹{{ variety.min_price|default:"—" }}</small>
             <small class="text-muted">{% trans "Max" %}: ₹{{ variety.max_price|default:"—" }}</small>
