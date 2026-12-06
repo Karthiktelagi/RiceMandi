@@ -30,6 +30,15 @@
 
           <form method="post">
             {% csrf_token %}
+            {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% empty %}
+                <div>{% trans "Invalid username or password. Please try again." %}</div>
+              {% endfor %}
+            </div>
+            {% endif %}
             <div class="mb-4">
               <label for="id_username" class="form-label fw-medium">{% trans "Username" %}</label>
               <input type="text" name="username" id="id_username" class="form-control form-control-lg" placeholder="{% trans 'Enter username' %}" autocomplete="username" required autofocus>
