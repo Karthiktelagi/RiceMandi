@@ -171,9 +171,6 @@ msgstr "ವ್ಯಾಪಾರಿ:"
 msgid "Verified"
 msgstr "ಪರಿಶೀಲಿಸಲಾಗಿದೆ"
 
-msgid "My Bookings"
-msgstr "ನನ್ನ ಬುಕಿಂಗ್‌ಗಳು"
-
 msgid "Queue #"
 msgstr "ಕ್ಯೂ #"
 
@@ -237,9 +234,6 @@ msgstr "ಇನ್ನೂ ರೇಟಿಂಗ್‌ಗಳಿಲ್ಲ."
 msgid "Lot"
 msgstr "ಸರಿಗೆ"
 
-msgid "Manage Bookings"
-msgstr "ಬುಕಿಂಗ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ"
-
 msgid "Buyer"
 msgstr "ಖರೀದಿದಾರ"
 
@@ -251,9 +245,6 @@ msgstr "ರದ್ದುಮಾಡಿ"
 
 msgid "Complete"
 msgstr "ಪೂರ್ಣಗೊಳಿಸಿ"
-
-msgid "No bookings yet."
-msgstr "ಇನ್ನೂ ಬುಕಿಂಗ್‌ಗಳಿಲ್ಲ."
 
 msgid "Notifications"
 msgstr "ಅಧಿಸೂಚನೆಗಳು"
@@ -270,17 +261,11 @@ msgstr "ಇನ್ನೂ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ."
 msgid "ago"
 msgstr "ಹಿಂದೆ"
 
-msgid "Messages"
-msgstr "ಸಂದೇಶಗಳು"
-
 msgid ""
 "No conversations yet. Browse lots and click 'Contact Merchant' to start one."
 msgstr ""
 "ಇನ್ನೂ ಸಂಭಾಷಣೆಗಳಿಲ್ಲ. ಸರಿಗೆಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ ಮತ್ತು 'ವ್ಯಾಪಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ'"
 " ಕ್ಲಿಕ್ ಮಾಡಿ."
-
-msgid "View Lot"
-msgstr "ಸರಿಗೆ ನೋಡಿ"
 
 msgid "No messages yet. Say hello!"
 msgstr "ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ. ಹಲೋ ಹೇಳಿ!"
@@ -415,12 +400,6 @@ msgstr "ನೀವು ಸ್ವತಃ ಸಂಭಾಷಣೆ ಪ್ರಾರಂಭ
 msgid "Close"
 msgstr "ಮುಚ್ಚಿ"
 
-msgid "Buyer"
-msgstr "ಖರೀದಿದಾರ"
-
-msgid "Merchant"
-msgstr "ವ್ಯಾಪಾರಿ"
-
 msgid "Admin"
 msgstr "ನಿರ್ವಾಹಕ"
 
@@ -435,9 +414,6 @@ msgstr "ಭತ್ತ"
 
 msgid "Rice"
 msgstr "ಅಕ್ಕಿ"
-
-msgid "Broken"
-msgstr "ಒಡೆದ"
 
 msgid "Bran"
 msgstr "ಹಳ್ಳಿ"
@@ -466,20 +442,8 @@ msgstr "ತೆರೆದ"
 msgid "Closed"
 msgstr "ಮುಚ್ಚಲಾಗಿದೆ"
 
-msgid "Mill"
-msgstr "ಗಿಣಿ"
-
-msgid "Mills"
-msgstr "ಗಿಣಿಗಳು"
-
 msgid "Variety"
 msgstr "ವಿಧ"
-
-msgid "Varieties"
-msgstr "ವಿಧಗಳು"
-
-msgid "Lot"
-msgstr "ಸರಿಗೆ"
 
 msgid "Lots"
 msgstr "ಸರಿಗೆಗಳು"
@@ -496,9 +460,6 @@ msgstr "ವೀಕ್ಷಿಸಿ"
 msgid "Watches"
 msgstr "ವೀಕ್ಷಿಸುತ್ತಾನೆ"
 
-msgid "Enquiry"
-msgstr "ವಿಚಾರಣೆ"
-
 msgid "Enquiries"
 msgstr "ವಿಚಾರಣೆಗಳು"
 
@@ -510,9 +471,6 @@ msgstr "ಬುಕಿಂಗ್‌ಗಳು"
 
 msgid "Negotiation"
 msgstr "ಮಾತುಕತೆ"
-
-msgid "Negotiations"
-msgstr "ಮಾತುಕತೆಗಳು"
 
 msgid "Price Alert"
 msgstr "ಬೆಲೆ ಎಚ್ಚರಿಕೆ"
@@ -535,20 +493,11 @@ msgstr "ಮಾರುಕಟ್ಟೆ ಪ್ರವೃತ್ತಿಗಳು"
 msgid "Notification"
 msgstr "ಅಧಿಸೂಚನೆ"
 
-msgid "Notifications"
-msgstr "ಅಧಿಸೂಚನೆಗಳು"
-
 msgid "Conversation"
 msgstr "ಸಂಭಾಷಣೆ"
 
 msgid "Conversations"
 msgstr "ಸಂಭಾಷಣೆಗಳು"
-
-msgid "Message"
-msgstr "ಸಂದೇಶ"
-
-msgid "Messages"
-msgstr "ಸಂದೇಶಗಳು"
 
 msgid "No active price alerts to check."
 msgstr "ಪರಿಶೀಲಿಸಲು ಯಾವುದೇ ಸಕ್ರಿಯ ಬೆಲೆ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ."
