@@ -5,10 +5,10 @@ on a slow yard connection. The current language is marked with aria-current.
 {% endcomment %}
 <div class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Language' %}">
   {% get_current_language as CURRENT_LANGUAGE %}
-  <a class="btn btn-outline-secondary {% if CURRENT_LANGUAGE == 'kn' %}active{% endif %}"
+  <a class="btn {% if CURRENT_LANGUAGE == 'kn' %}btn-light text-success fw-semibold{% else %}btn-outline-light{% endif %}"
      href="{% url 'core:set_language' 'kn' %}?next={{ request.get_full_path|urlencode }}"
      aria-current="{% if CURRENT_LANGUAGE == 'kn' %}true{% else %}false{% endif %}">ಕನ್ನಡ</a>
-  <a class="btn btn-outline-secondary {% if CURRENT_LANGUAGE == 'en' %}active{% endif %}"
+  <a class="btn {% if CURRENT_LANGUAGE == 'en' %}btn-light text-success fw-semibold{% else %}btn-outline-light{% endif %}"
      href="{% url 'core:set_language' 'en' %}?next={{ request.get_full_path|urlencode }}"
      aria-current="{% if CURRENT_LANGUAGE == 'en' %}true{% else %}false{% endif %}">English</a>
 </div>
