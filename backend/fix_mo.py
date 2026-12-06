@@ -3,6 +3,10 @@ import struct
 import array
 
 
+def _unescape(s):
+    return s.replace("\\n", "\n").replace('\\"', '"').replace("\\\\", "\\")
+
+
 def parse_po(path):
     messages = {}
     msgid = None
@@ -12,31 +16,31 @@ def parse_po(path):
         for line in f:
             line = line.strip()
             if line.startswith("msgid "):
-                if msgid is not None:
-                    messages[msgid] = msgstr or ""
-                msgid = line[6:].strip().strip('"')
+                if msgid is not None and msgid != "" and msgstr:
+                    messages[_unescape(msgid)] = _unescape(msgstr)
+                msgid = line[6:].strip()[1:-1]
                 msgstr = None
                 section = "id"
             elif line.startswith("msgstr "):
-                msgstr = line[7:].strip().strip('"')
+                msgstr = line[7:].strip()[1:-1]
                 section = "str"
             elif line.startswith('"') and section == "id":
-                msgid += line.strip('"')
+                msgid += line[1:-1]
             elif line.startswith('"') and section == "str":
-                msgstr = (msgstr or "") + line.strip('"')
-    if msgid is not None:
-        messages[msgid] = msgstr or ""
+                msgstr = (msgstr or "") + line[1:-1]
+    if msgid is not None and msgid != "" and msgstr:
+        messages[_unescape(msgid)] = _unescape(msgstr)
     return messages
 
 
 def write_mo(path, messages):
-    # Metadata entry must be FIRST in the file
-    metadata = "Content-Type: text/plain; charset=UTF-8\n"
+    # Metadata entry must be FIRST in the file and must declare UTF-8.
+    metadata = "Content-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
-    # Build key list: metadata first, then sorted keys
+    # Build key list: metadata first, then sorted non-empty keys
     keys = [""] + sorted(k for k in messages.keys() if k != "")
-    all_messages = {"": metadata}
-    all_messages.update(messages)
+    all_messages = dict(messages)
+    all_messages[""] = metadata
 
     offsets = []
     ids = strs = b""
