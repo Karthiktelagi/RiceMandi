@@ -42,3 +42,5 @@ Thumbs.db
 
 # Locale
 *.mo
+.neon
+node_modules/

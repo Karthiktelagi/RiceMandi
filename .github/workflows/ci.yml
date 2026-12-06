@@ -19,7 +19,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: RiceMandi/backend
+        working-directory: backend
 
     steps:
       - name: Checkout
@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: RiceMandi/backend/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install gettext (for compilemessages)
         run: sudo apt-get install -y gettext

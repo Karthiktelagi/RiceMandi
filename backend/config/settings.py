@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import dj_database_url
-from decouple import config
+from decouple import RepositoryEnv, config
 from django.core.exceptions import ImproperlyConfigured
 
 # True while `manage.py test` is running. Several settings below branch on it,
@@ -26,6 +26,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # locale translation files.  Django is pointed at it via the three settings
 # below so the two halves stay completely independent on disk.
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
+
+# Load .env.local (e.g. written by `neon deploy` at the repo root) without
+# overriding explicit process environment variables.
+for _env_local in (BASE_DIR / ".env.local", BASE_DIR.parent / ".env.local"):
+    if _env_local.is_file():
+        for _k, _v in RepositoryEnv(str(_env_local)).data.items():
+            os.environ.setdefault(_k, _v)
 
 DEBUG = config("DEBUG", default=True, cast=bool)
 
@@ -130,8 +137,37 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # --------------------------------------------------------------------- database
 
-if database_url := config("DATABASE_URL", default=""):
-    DATABASES = {"default": dj_database_url.parse(database_url, conn_max_age=600)}
+# Neon provides a pooled URL (DATABASE_URL, via PgBouncer) for app traffic and
+# a direct URL (DATABASE_URL_UNPOOLED) for migrations and admin tasks.
+_DIRECT_DB_COMMANDS = {
+    "migrate",
+    "makemigrations",
+    "showmigrations",
+    "sqlmigrate",
+    "inspectdb",
+    "dbshell",
+}
+_use_direct_db = len(sys.argv) > 1 and sys.argv[1] in _DIRECT_DB_COMMANDS
+
+if TESTING:
+    _database_url = config("TEST_DATABASE_URL", default="")
+elif _use_direct_db:
+    _database_url = config("DATABASE_URL_UNPOOLED", default="") or config("DATABASE_URL", default="")
+else:
+    _database_url = config("DATABASE_URL", default="")
+
+if _database_url:
+    _db_config = dj_database_url.parse(
+        _database_url,
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+    if "-pooler" in _db_config.get("HOST", ""):
+        # PgBouncer transaction pooling does not support server-side cursors
+        # or psycopg3 prepared statements across pooled transactions.
+        _db_config["DISABLE_SERVER_SIDE_CURSORS"] = True
+        _db_config.setdefault("OPTIONS", {})["prepare_threshold"] = None
+    DATABASES = {"default": _db_config}
 else:
     DATABASES = {
         "default": {

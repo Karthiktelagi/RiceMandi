@@ -5,7 +5,7 @@
 
 {% block extra_head %}
 <style>
-  /* Hero Section */
+  /* ── Hero ───────────────────────────────────────────────────────────────── */
   .hero {
     background: linear-gradient(135deg, #1f7a3d 0%, #2d9a4e 50%, #1a6b35 100%);
     color: #fff;
@@ -34,10 +34,6 @@
     background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
     border-radius: 50%;
     animation: pulse 6s ease-in-out infinite reverse;
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 0.8; }
-    50% { transform: scale(1.1); opacity: 1; }
   }
   .hero-content {
     position: relative;
@@ -78,12 +74,8 @@
     border-radius: 50%;
     animation: blink 2s ease-in-out infinite;
   }
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
 
-  /* Stats */
+  /* ── Stats ──────────────────────────────────────────────────────────────── */
   .stats-bar {
     background: #fff;
     border-radius: 16px;
@@ -102,6 +94,7 @@
     font-weight: 800;
     color: #1f7a3d;
     line-height: 1;
+    display: inline-block;
   }
   .stat-label {
     font-size: 0.875rem;
@@ -109,18 +102,18 @@
     margin-top: 0.5rem;
   }
 
-  /* Variety Cards */
+  /* ── Variety Cards ──────────────────────────────────────────────────────── */
   .variety-card {
     background: #fff;
     border-radius: 16px;
     border: 1px solid #e9ecef;
     padding: 1.5rem;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     height: 100%;
   }
   .variety-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
     border-color: #1f7a3d;
   }
   .variety-card .price {
@@ -132,22 +125,37 @@
     font-size: 0.875rem;
     font-weight: 600;
   }
-  .price-up { color: #dc3545; }
+  .price-up   { color: #dc3545; }
   .price-down { color: #1f7a3d; }
 
-  /* Features */
+  /* category accent stripe */
+  .variety-card::before {
+    content: '';
+    display: block;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    margin: -1.5rem -1.5rem 1rem;
+    background: #e9ecef;
+    border-radius: 16px 16px 0 0;
+  }
+  .variety-card.cat-raw::before    { background: linear-gradient(90deg, #2d9a4e, #38c172); }
+  .variety-card.cat-boiled::before { background: linear-gradient(90deg, #ffc107, #fd7e14); }
+  .variety-card.cat-broken::before { background: linear-gradient(90deg, #0d6efd, #0dcaf0); }
+  .variety-card.cat-par::before    { background: linear-gradient(90deg, #6f42c1, #d63384); }
+
+  /* ── Features ───────────────────────────────────────────────────────────── */
   .feature-card {
     background: #fff;
     border-radius: 16px;
     border: 1px solid #e9ecef;
     padding: 2rem;
     text-align: center;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     height: 100%;
   }
   .feature-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.08);
   }
   .feature-icon {
     width: 64px;
@@ -158,13 +166,14 @@
     justify-content: center;
     margin: 0 auto 1.5rem;
     font-size: 1.75rem;
+    transition: transform 0.3s ease;
   }
-  .feature-icon.green { background: #e8f5e9; color: #1f7a3d; }
+  .feature-icon.green  { background: #e8f5e9; color: #1f7a3d; }
   .feature-icon.yellow { background: #fff8e1; color: #ffc107; }
-  .feature-icon.blue { background: #e3f2fd; color: #0d6efd; }
+  .feature-icon.blue   { background: #e3f2fd; color: #0d6efd; }
   .feature-icon.purple { background: #f3e5f5; color: #6f42c1; }
 
-  /* CTA */
+  /* ── CTA ────────────────────────────────────────────────────────────────── */
   .cta-section {
     background: linear-gradient(135deg, #1f7a3d 0%, #2d9a4e 100%);
     border-radius: 24px;
@@ -185,23 +194,7 @@
     border-radius: 50%;
   }
 
-  /* Animations */
-  .fade-in {
-    animation: fadeIn 0.6s ease-out;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .slide-up {
-    animation: slideUp 0.5s ease-out;
-  }
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Live indicator */
+  /* ── Live indicator ─────────────────────────────────────────────────────── */
   .live-indicator {
     display: inline-flex;
     align-items: center;
@@ -223,42 +216,31 @@
     animation: blink 1.5s ease-in-out infinite;
   }
 
-  /* Section title */
-  .section-title {
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-  }
-  .section-subtitle {
-    color: #6c757d;
-    font-size: 1.1rem;
-  }
-
-  /* Responsive */
+  /* ── Responsive ─────────────────────────────────────────────────────────── */
   @media (max-width: 768px) {
-    .hero h1 { font-size: 2rem; }
-    .hero { padding: 60px 0 80px; }
-    .stats-bar { margin-top: -30px; padding: 1.5rem; }
+    .hero h1    { font-size: 2rem; }
+    .hero       { padding: 60px 0 80px; }
+    .stats-bar  { margin-top: -30px; padding: 1.5rem; }
     .stat-number { font-size: 1.75rem; }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
+<!-- ═══════════════════════════════════════════════════════ Hero Section ══════ -->
 <section class="hero">
   <div class="container hero-content">
     <div class="row align-items-center">
       <div class="col-lg-7">
-        <div class="hero-badge fade-in">
+        <div class="hero-badge animate-fade-in">
           <span class="dot"></span>
           <span>{% trans "Live Market Data" %}</span>
         </div>
-        <h1 class="fade-in">{% trans "Rice & Paddy Rates at Your Fingertips" %}</h1>
-        <p class="lead fade-in">
+        <h1 class="animate-fade-in">{% trans "Rice & Paddy Rates at Your Fingertips" %}</h1>
+        <p class="lead animate-fade-in">
           {% trans "India's first dedicated B2B rice marketplace with live APMC rates, first-come-first-serve queue booking, and in-app price negotiation." %}
         </p>
-        <div class="d-flex gap-3 mt-4 flex-wrap fade-in">
+        <div class="d-flex gap-3 mt-4 flex-wrap animate-fade-in">
           <a href="{% url 'market:variety_list' %}" class="btn btn-light btn-lg px-4">
             <i class="bi bi-graph-up"></i> {% trans "View Live Rates" %}
           </a>
@@ -268,31 +250,31 @@
         </div>
       </div>
       <div class="col-lg-5 text-center d-none d-lg-block">
-        <img src="{% static 'img/logo-white.svg' %}" alt="RiceMandi" class="hero-logo">
+        <img src="{% static 'img/logo-white.svg' %}" alt="RiceMandi" class="hero-logo animate-fade-in">
       </div>
     </div>
   </div>
 </section>
 
-<!-- Stats Bar -->
+<!-- ══════════════════════════════════════════════════════ Stats Bar ══════════ -->
 <div class="container">
-  <div class="stats-bar slide-up">
+  <div class="stats-bar animate-slide-up">
     <div class="row g-4">
       <div class="col-6 col-md-3">
         <div class="stat-item">
-          <div class="stat-number">{{ total_varieties|default:"50" }}</div>
+          <div class="stat-number" data-counter="{{ total_varieties|default:'50' }}">{{ total_varieties|default:"50" }}</div>
           <div class="stat-label">{% trans "Rice Varieties" %}</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="stat-item">
-          <div class="stat-number">{{ total_lots|default:"0" }}</div>
+          <div class="stat-number" data-counter="{{ total_lots|default:'0' }}">{{ total_lots|default:"0" }}</div>
           <div class="stat-label">{% trans "Live Lots" %}</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="stat-item">
-          <div class="stat-number">{{ total_merchants|default:"0" }}</div>
+          <div class="stat-number" data-counter="{{ total_merchants|default:'0' }}">{{ total_merchants|default:"0" }}</div>
           <div class="stat-label">{% trans "Verified Merchants" %}</div>
         </div>
       </div>
@@ -306,12 +288,13 @@
   </div>
 </div>
 
-<!-- Live Rates Section -->
+<!-- ══════════════════════════════════════════════════ Live Rates Section ═════ -->
 <section class="py-5">
   <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4"
+         data-reveal="fade-up">
       <div>
-        <h2 class="section-title">{% trans "Today's Rates" %}</h2>
+        <h2 class="section-title gradient-text">{% trans "Today's Rates" %}</h2>
         <p class="section-subtitle mb-0">{% trans "Live prices from APMC yards across Karnataka" %}</p>
       </div>
       <span class="live-indicator">
@@ -321,8 +304,17 @@
 
     <div class="row g-4">
       {% for variety in varieties %}
-      <div class="col-md-6 col-lg-4 col-xl-3">
-        <div class="variety-card">
+      {# Map category slug to accent class — raw / boiled / broken / par #}
+      {% with cat=variety.category|lower %}
+      <div class="col-md-6 col-lg-4 col-xl-3"
+           data-reveal="fade-up"
+           data-delay="{{ forloop.counter|add:'0' }}00">
+        <div class="variety-card
+          {% if 'raw' in cat %}cat-raw
+          {% elif 'boiled' in cat %}cat-boiled
+          {% elif 'broken' in cat %}cat-broken
+          {% elif 'par' in cat %}cat-par
+          {% endif %}">
           <div class="d-flex justify-content-between align-items-start mb-2">
             <h5 class="mb-0">{{ variety.name }}</h5>
             <span class="badge bg-light text-dark">{{ variety.get_category_display }}</span>
@@ -337,6 +329,7 @@
           </div>
         </div>
       </div>
+      {% endwith %}
       {% empty %}
       <div class="col-12 text-center py-5">
         <i class="bi bi-inbox fs-1 text-muted"></i>
@@ -345,7 +338,7 @@
       {% endfor %}
     </div>
 
-    <div class="text-center mt-4">
+    <div class="text-center mt-4" data-reveal="fade-up" data-delay="200">
       <a href="{% url 'market:variety_list' %}" class="btn btn-outline-success">
         {% trans "View All Varieties" %} <i class="bi bi-arrow-right"></i>
       </a>
@@ -353,16 +346,16 @@
   </div>
 </section>
 
-<!-- Features Section -->
+<!-- ══════════════════════════════════════════════════ Features Section ═══════ -->
 <section class="py-5 bg-light">
   <div class="container">
-    <div class="text-center mb-5">
-      <h2 class="section-title">{% trans "Why RiceMandi?" %}</h2>
+    <div class="text-center mb-5" data-reveal="fade-up">
+      <h2 class="section-title gradient-text">{% trans "Why RiceMandi?" %}</h2>
       <p class="section-subtitle">{% trans "India's most trusted B2B rice trading platform" %}</p>
     </div>
 
     <div class="row g-4">
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-6 col-lg-3" data-reveal="fade-up" data-delay="100">
         <div class="feature-card">
           <div class="feature-icon green">
             <i class="bi bi-graph-up-arrow"></i>
@@ -371,7 +364,7 @@
           <p class="text-muted mb-0">{% trans "Real-time prices from yards across Karnataka. No delays, no middlemen." %}</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-6 col-lg-3" data-reveal="fade-up" data-delay="200">
         <div class="feature-card">
           <div class="feature-icon yellow">
             <i class="bi bi-clock-history"></i>
@@ -380,7 +373,7 @@
           <p class="text-muted mb-0">{% trans "Transparent queue booking system. Join the queue, get your turn." %}</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-6 col-lg-3" data-reveal="fade-up" data-delay="300">
         <div class="feature-card">
           <div class="feature-icon blue">
             <i class="bi bi-hand-thumbs-up"></i>
@@ -389,7 +382,7 @@
           <p class="text-muted mb-0">{% trans "Negotiate prices directly with merchants. Counter-offers in real-time." %}</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-6 col-lg-3" data-reveal="fade-up" data-delay="400">
         <div class="feature-card">
           <div class="feature-icon purple">
             <i class="bi bi-basket2-fill"></i>
@@ -402,20 +395,23 @@
   </div>
 </section>
 
-<!-- Featured Lots -->
+<!-- ══════════════════════════════════════════════════ Featured Lots ══════════ -->
 {% if featured_lots %}
 <section class="py-5">
   <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4"
+         data-reveal="fade-up">
       <div>
-        <h2 class="section-title">{% trans "Featured Lots" %}</h2>
+        <h2 class="section-title gradient-text">{% trans "Featured Lots" %}</h2>
         <p class="section-subtitle mb-0">{% trans "Hand-picked premium lots from verified merchants" %}</p>
       </div>
     </div>
 
     <div class="row g-4">
       {% for lot in featured_lots %}
-      <div class="col-md-6 col-lg-4">
+      <div class="col-md-6 col-lg-4"
+           data-reveal="fade-up"
+           data-delay="{{ forloop.counter|add:'0' }}00">
         <div class="variety-card">
           <div class="d-flex justify-content-between align-items-start mb-2">
             <h5 class="mb-0">{{ lot.variety.name }}</h5>
@@ -437,10 +433,10 @@
 </section>
 {% endif %}
 
-<!-- CTA Section -->
+<!-- ══════════════════════════════════════════════════════════ CTA Section ════ -->
 <section class="py-5">
   <div class="container">
-    <div class="cta-section">
+    <div class="cta-section" data-reveal="zoom">
       <h2 class="mb-3">{% trans "Start Trading Today" %}</h2>
       <p class="lead mb-4 opacity-75">{% trans "Join thousands of merchants and buyers on India's most trusted rice marketplace." %}</p>
       <div class="d-flex gap-3 justify-content-center flex-wrap">

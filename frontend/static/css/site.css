@@ -11,20 +11,22 @@
   --rm-border: #e9ecef;
   --rm-shadow: 0 2px 8px rgba(0,0,0,0.08);
   --rm-shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --rm-shadow-xl: 0 16px 48px rgba(0,0,0,0.16);
   --rm-radius: 12px;
   --rm-radius-lg: 16px;
 }
 
-/* Base */
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #333;
   line-height: 1.6;
 }
 
-/* Navbar */
+/* ─── Navbar ────────────────────────────────────────────────────────────────── */
 .navbar {
   padding: 0.75rem 0;
+  transition: background 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
 }
 .navbar-brand img {
   height: 36px;
@@ -41,23 +43,35 @@ body {
   background: rgba(255,255,255,0.15);
 }
 
-/* Cards */
+/* Glassmorphism navbar when scrolled */
+.navbar.scrolled {
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+  padding: 0.5rem 0;
+}
+
+/* ─── Cards ─────────────────────────────────────────────────────────────────── */
 .card {
   border-radius: var(--rm-radius);
   border: 1px solid var(--rm-border);
   box-shadow: var(--rm-shadow);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .card:hover {
+  transform: translateY(-4px);
   box-shadow: var(--rm-shadow-lg);
 }
 
-/* Buttons */
+/* ─── Buttons ───────────────────────────────────────────────────────────────── */
 .btn {
   border-radius: 8px;
   font-weight: 500;
   padding: 0.5rem 1.25rem;
   transition: all 0.2s;
+}
+.btn:active {
+  transform: scale(0.96);
 }
 .btn-success {
   background: var(--rm-green);
@@ -66,6 +80,7 @@ body {
 .btn-success:hover {
   background: var(--rm-green-dark);
   border-color: var(--rm-green-dark);
+  box-shadow: 0 4px 14px rgba(31,122,61,0.35);
 }
 .btn-outline-success {
   color: var(--rm-green);
@@ -74,9 +89,10 @@ body {
 .btn-outline-success:hover {
   background: var(--rm-green);
   border-color: var(--rm-green);
+  box-shadow: 0 4px 14px rgba(31,122,61,0.3);
 }
 
-/* Tables */
+/* ─── Tables ────────────────────────────────────────────────────────────────── */
 .table {
   font-size: 0.9rem;
 }
@@ -89,25 +105,26 @@ body {
   border-bottom: 2px solid var(--rm-border);
 }
 
-/* Badges */
+/* ─── Badges ────────────────────────────────────────────────────────────────── */
 .badge {
   font-weight: 500;
   padding: 0.4em 0.75em;
   border-radius: 6px;
 }
 
-/* Forms */
+/* ─── Forms ─────────────────────────────────────────────────────────────────── */
 .form-control, .form-select {
   border-radius: 8px;
   border: 1px solid var(--rm-border);
   padding: 0.6rem 0.85rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .form-control:focus, .form-select:focus {
   border-color: var(--rm-green);
   box-shadow: 0 0 0 3px rgba(31,122,61,0.15);
 }
 
-/* Footer */
+/* ─── Footer ────────────────────────────────────────────────────────────────── */
 footer {
   background: var(--rm-dark);
   color: #fff;
@@ -128,34 +145,13 @@ footer .footer-brand {
   margin-bottom: 1rem;
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out;
-}
-.animate-slide-up {
-  animation: slideUp 0.5s ease-out;
-}
-
-/* Price styling */
+/* ─── Price styling ─────────────────────────────────────────────────────────── */
 .price {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-/* Chat bubbles */
+/* ─── Chat bubbles ──────────────────────────────────────────────────────────── */
 .chat-bubble {
   max-width: 75%;
   padding: 0.75rem 1rem;
@@ -173,7 +169,7 @@ footer .footer-brand {
   border-bottom-left-radius: 4px;
 }
 
-/* Star rating */
+/* ─── Star rating ───────────────────────────────────────────────────────────── */
 .star-rating {
   display: flex;
   flex-direction: row-reverse;
@@ -195,7 +191,128 @@ footer .footer-brand {
   color: var(--rm-yellow);
 }
 
-/* Responsive */
+/* ─── Scroll-reveal keyframes ───────────────────────────────────────────────── */
+@keyframes revealFadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes revealFadeLeft {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes revealFadeRight {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes revealZoom {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.05); }
+}
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+@keyframes counterPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ─── Existing animation classes (used in templates already) ────────────────── */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
+/* ─── Scroll-reveal setup ───────────────────────────────────────────────────── */
+/* Elements with data-reveal wait with opacity:0 until JS fires */
+[data-reveal] {
+  opacity: 0;
+  /* Avoid layout shift — keep space reserved */
+}
+[data-reveal].revealed {
+  opacity: 1;
+}
+[data-reveal="fade-up"].revealed {
+  animation: revealFadeUp 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+[data-reveal="fade-left"].revealed {
+  animation: revealFadeLeft 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+[data-reveal="fade-right"].revealed {
+  animation: revealFadeRight 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+[data-reveal="zoom"].revealed {
+  animation: revealZoom 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Stagger delays via data-delay attribute */
+[data-delay="100"].revealed { animation-delay: 0.1s; }
+[data-delay="150"].revealed { animation-delay: 0.15s; }
+[data-delay="200"].revealed { animation-delay: 0.2s; }
+[data-delay="300"].revealed { animation-delay: 0.3s; }
+[data-delay="400"].revealed { animation-delay: 0.4s; }
+[data-delay="500"].revealed { animation-delay: 0.5s; }
+[data-delay="600"].revealed { animation-delay: 0.6s; }
+[data-delay="700"].revealed { animation-delay: 0.7s; }
+
+/* ─── Shimmer loading skeleton ──────────────────────────────────────────────── */
+.shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 37%, #f0f0f0 63%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--rm-radius);
+  min-height: 1em;
+}
+
+/* ─── Gradient text ─────────────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, var(--rm-green) 0%, var(--rm-green-light) 60%, #38c172 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Section headings ──────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.section-subtitle {
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+/* ─── Feature icon pulse on hover ──────────────────────────────────────────── */
+.feature-card:hover .feature-icon {
+  animation: pulse 0.6s ease-in-out 1;
+}
+
+/* ─── Counter pop when animation completes ──────────────────────────────────── */
+.stat-number.pop {
+  animation: counterPop 0.35s ease-in-out;
+}
+
+/* ─── Responsive ────────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .hero h1 {
     font-size: 1.75rem;
@@ -208,7 +325,7 @@ footer .footer-brand {
   }
 }
 
-/* Print */
+/* ─── Print ─────────────────────────────────────────────────────────────────── */
 @media print {
   .navbar, footer, .btn {
     display: none !important;
@@ -219,11 +336,15 @@ footer .footer-brand {
   }
 }
 
-/* Reduced motion */
+/* ─── Reduced motion — MUST remain last so it overrides everything above ────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Reveal elements immediately when motion is reduced */
+  [data-reveal] {
+    opacity: 1 !important;
   }
 }
