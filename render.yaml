@@ -1,22 +1,23 @@
-web:
-  buildCommand: pip install -r backend/requirements.txt
-  startCommand: cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
-  envVars:
-    - key: DEBUG
-      value: False
-    - key: PYTHON_VERSION
-      value: 3.12.0
-    - key: SECRET_KEY
-      generateValue: true
-    - key: ALLOWED_HOSTS
-      sync: false
-    - key: DATABASE_URL
-      fromDatabase:
-        name: ricemandi-db
-        property: connectionString
-    - key: CSRF_TRUSTED_ORIGINS
-      sync: false
-
-databases:
-  - name: ricemandi-db
+services:
+  - type: web
+    name: ricemandi
+    runtime: python
     plan: free
+    healthCheckPath: /healthz
+    buildCommand: pip install -r backend/requirements.txt && cd backend && python manage.py collectstatic --noinput
+    startCommand: cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
